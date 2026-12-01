@@ -1,5 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { NEVER } from 'rxjs';
+import { vi } from 'vitest';
+import { AuthService } from '../../../core/auth/auth.service';
 import { Login } from './login';
 
 describe('Login', () => {
@@ -9,7 +12,10 @@ describe('Login', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Login],
-      providers: [provideRouter([])],
+      providers: [
+        provideRouter([]),
+        { provide: AuthService, useValue: { login: vi.fn(() => NEVER) } },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Login);
@@ -38,6 +44,28 @@ describe('Login', () => {
     expect(component.errorMessage).toBe('Invalid credentials');
   });
 
+   it('should email and password in loginRequest be empty strings by default', () => {
+    expect(component.loginRequest.email).toBe('');
+    expect(component.loginRequest.password).toBe('');
+  });
 
+  it('should call onLogin method when login button is clicked', async () => {
+    vi.spyOn(component, 'onLogin');
+
+    const emailInput = fixture.nativeElement.querySelector('input[name="email"]');
+    emailInput.value = 'user@example.com';
+    emailInput.dispatchEvent(new Event('input'));
+
+    const passwordInput = fixture.nativeElement.querySelector('input[name="password"]');
+    passwordInput.value = 'password';
+    passwordInput.dispatchEvent(new Event('input'));
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const button = fixture.nativeElement.querySelector('button');
+    button.click();
+    expect(component.onLogin).toHaveBeenCalled();
+  });
 
 });
