@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { NEVER } from 'rxjs';
+import { NEVER, of } from 'rxjs';
 import { vi } from 'vitest';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Login } from './login';
@@ -82,6 +82,21 @@ describe('Login', () => {
 
     expect(component.loginRequest.email).toBe('user@example.com');
     expect(component.loginRequest.password).toBe('password');
+  });
+
+  it('should set isLoading to false when login completes', () => {
+    vi.spyOn(TestBed.inject(AuthService), 'login').mockReturnValue(
+      of({
+        token: 'token',
+        role: 'Other',
+        name: 'Test Student',
+        email: 'student@example.com',
+        expiresAt: '',
+      }),
+    );
+
+    component.onLogin();
+    expect(component.isLoading).toBe(false);
   });
   
 });
