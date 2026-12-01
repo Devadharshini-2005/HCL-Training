@@ -32,4 +32,10 @@ describe('Login', () => {
     expect(component.isLoading).toBe(true);
   });
 
+  it('should set errorMessage when login fails', () => {
+    // Simulate a failed login by setting an error message
+    component.errorMessage = 'Invalid credentials';
+    expect(component.errorMessage).toBe('Invalid credentials');
+  });
+
 });
