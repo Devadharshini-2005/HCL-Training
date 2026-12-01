@@ -68,4 +68,20 @@ describe('Login', () => {
     expect(component.onLogin).toHaveBeenCalled();
   });
 
+  it('should update loginRequest when input fields change', async () => {
+    const emailInput = fixture.nativeElement.querySelector('input[name="email"]');
+    emailInput.value = 'user@example.com';
+    emailInput.dispatchEvent(new Event('input'));
+
+    const passwordInput = fixture.nativeElement.querySelector('input[name="password"]');
+    passwordInput.value = 'password';
+    passwordInput.dispatchEvent(new Event('input'));
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(component.loginRequest.email).toBe('user@example.com');
+    expect(component.loginRequest.password).toBe('password');
+  });
+  
 });
