@@ -21,4 +21,12 @@ describe('Login', () => {
     expect(component).toBeTruthy();
   });  
 
+   it('should have default values for loginRequest, isLoading, and errorMessage', () => {
+    expect(component.loginRequest).toEqual({ email: '', password: '' });
+    expect(component.isLoading).toBe(false);
+    expect(component.errorMessage).toBe('');
+  });
+
+  
+
 });
