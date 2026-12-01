@@ -27,6 +27,9 @@ describe('Login', () => {
     expect(component.errorMessage).toBe('');
   });
 
-  
+  it('should set isLoading to true when login is called', () => {
+    component.onLogin();
+    expect(component.isLoading).toBe(true);
+  });
 
 });
