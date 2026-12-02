@@ -56,6 +56,7 @@ Each day is organized into a separate folder containing the corresponding practi
 | Day 34 | Enrollora Website – Complete Project with Backend, Frontend and Database | [View Code](./Day34/) |
 | Day 35 | Mock Hackathon - Doctorcare | [View Code](./Day35/) |
 | Day 36 | Mock Hackathon - Doctorcare Continuation | [View Code](./Day35/) |
+| Day 37 | Lost and Found | [View Code](./Day37/) |
 | Day 38 | Angular Testing Practice | [View Code](./Day38/) |
 | Day 39 | Backend Testing Practice | [View Code](./Day39/) |
 
@@ -136,22 +137,14 @@ HCL-Training/
 ├── Day18/
 ├── Day19/
 ├── Day20/
-├── Day21/
-├── Day22/
-├── Day23/
-├── Day24/
-├── Day25/
-├── Day26/
-├── Day27/
-├── Day28/
-├── Day29/
-├── Day30/
-├── Day31/
-├── Day32/
-├── Day33/
+├── .....
 ├── Day34/
-│
-├── Assignments/
+├── Day35/
+├── Day36/
+├── Day37/
+├── Day38/
+├── Day39/
+|
 ├── .gitignore
 └── README.md
 ```
