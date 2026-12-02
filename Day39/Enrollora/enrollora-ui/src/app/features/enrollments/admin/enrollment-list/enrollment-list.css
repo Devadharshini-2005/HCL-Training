@@ -1,0 +1,336 @@
+.enrollment-page {
+  padding: 24px;
+  color: #29213d;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 28px;
+}
+
+.page-header h2 {
+  font-size: 26px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.page-header p {
+  color: #827a91;
+  margin: 0;
+  font-size: 15px;
+}
+
+.header-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  background: #eee7ff;
+  color: #7544d8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 25px;
+}
+
+.summary-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: white;
+  padding: 20px;
+  border-radius: 16px;
+  box-shadow: 0 4px 18px rgba(40, 20, 70, 0.06);
+  max-width: 280px;
+  margin-bottom: 24px;
+}
+
+.summary-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+  background: #fff0e9;
+  color: #f07842;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+}
+
+.summary-card span {
+  font-size: 13px;
+  color: #827a91;
+}
+
+.summary-card h3 {
+  font-size: 24px;
+  font-weight: 800;
+  margin: 3px 0 0;
+}
+
+.table-container {
+  background: white;
+  border-radius: 16px;
+  padding: 10px 20px;
+  box-shadow: 0 4px 18px rgba(40, 20, 70, 0.06);
+  overflow-x: auto;
+}
+
+.table {
+  margin: 0;
+  min-width: 700px;
+}
+
+.table thead th {
+  color: #827a91;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 18px 12px;
+  border-bottom: 1px solid #eeeaf3;
+}
+
+.table tbody td {
+  padding: 17px 12px;
+  border-bottom: 1px solid #f1eef5;
+  font-size: 14px;
+}
+
+.student-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.student-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: #eee7ff;
+  color: #7544d8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 17px;
+}
+
+.student-name,
+.course-name {
+  font-weight: 700;
+  color: #332849;
+}
+
+.student-email,
+.course-id {
+  display: block;
+  color: #91899d;
+  font-size: 12px;
+  margin-top: 3px;
+}
+
+.status-badge {
+  padding: 7px 13px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.status-badge.active {
+  background: #e4f8ed;
+  color: #16864b;
+}
+
+.status-badge.inactive {
+  background: #fff0e9;
+  color: #dc6541;
+}
+
+.state-message,
+.empty-state {
+  text-align: center;
+  padding: 45px 20px;
+  color: #91899d;
+}
+
+.empty-state i {
+  font-size: 32px;
+}
+
+.pagination-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-top: 20px;
+  color: #827a91;
+  font-size: 13px;
+}
+
+.pagination-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.pagination-actions button {
+  border-radius: 9px;
+  font-size: 13px;
+  padding: 8px 14px;
+}
+
+@media (max-width: 650px) {
+  .enrollment-page {
+    padding: 14px;
+  }
+
+  .pagination-container {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .pagination-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+/* Enrollment Search and Filters */
+.enrollment-filters {
+  background: white;
+  padding: 22px;
+  border-radius: 16px;
+  box-shadow: 0 4px 18px rgba(40, 20, 70, 0.06);
+  margin-bottom: 24px;
+}
+
+.filter-heading {
+  margin-bottom: 18px;
+}
+
+.filter-heading h5 {
+  font-size: 16px;
+  font-weight: 800;
+  color: #332849;
+  margin: 0;
+}
+
+.filter-heading i {
+  color: #7544d8;
+  margin-right: 7px;
+}
+
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.filter-group label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #554967;
+}
+
+.filter-group .form-control,
+.filter-group .form-select {
+  min-height: 42px;
+  border-radius: 9px;
+  border-color: #e6e0ed;
+  font-size: 13px;
+}
+
+.filter-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.filter-actions button {
+  border-radius: 9px;
+  font-size: 13px;
+  padding: 9px 15px;
+}
+
+/* Enrollment Details */
+.enrollment-details {
+  background: white;
+  padding: 22px;
+  border-radius: 16px;
+  margin-top: 22px;
+  box-shadow: 0 4px 18px rgba(40, 20, 70, 0.06);
+}
+
+.details-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 1px solid #eeeaf3;
+  padding-bottom: 15px;
+  margin-bottom: 18px;
+}
+
+.details-header h5 {
+  font-size: 17px;
+  font-weight: 800;
+  color: #332849;
+  margin-bottom: 5px;
+}
+
+.details-header p {
+  color: #91899d;
+  font-size: 13px;
+  margin: 0;
+}
+
+.details-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.details-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+
+.details-item span {
+  color: #91899d;
+  font-size: 12px;
+}
+
+.details-item strong {
+  color: #332849;
+  font-size: 14px;
+}
+
+@media (max-width: 900px) {
+  .filter-grid,
+  .details-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .filter-grid,
+  .details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .filter-actions {
+    flex-direction: column;
+  }
+
+  .filter-actions button {
+    width: 100%;
+  }
+}
+

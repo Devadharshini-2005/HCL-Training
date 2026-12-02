@@ -1,0 +1,460 @@
+
+<div class="course-page">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">COURSE MANAGEMENT</span>
+      <h1>Courses</h1>
+      <p>Manage courses, fees, capacity and availability.</p>
+    </div>
+
+    <button class="btn-add" (click)="openAddCourse()">
+      <span>+</span>
+      Add New Course
+    </button>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="summary-grid">
+
+    <div class="summary-card purple">
+      <div class="summary-icon">📚</div>
+      <div>
+        <span>Total Courses</span>
+        <h2>{{ totalRecords() }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card orange">
+      <div class="summary-icon">📖</div>
+      <div>
+        <span>Courses on This Page</span>
+        <h2>{{ courses().length }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card blue">
+      <div class="summary-icon">🪑</div>
+      <div>
+        <span>Available Seats</span>
+        <h2>{{ courses().reduce((total, course) => total + course.availableSeats, 0) }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card green">
+      <div class="summary-icon">✓</div>
+      <div>
+        <span>Active Courses</span>
+        <h2>{{ courses().filter((course) => course.isActive).length }}</h2>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Search and Filter -->
+  <div class="course-filters">
+
+    <div class="search-box">
+      <input
+        type="text"
+        placeholder="Search courses by name..."
+        [ngModel]="searchText()"
+        (ngModelChange)="searchText.set($event)"
+        (keyup.enter)="searchCourses()"
+      />
+
+      <button type="button" (click)="searchCourses()">
+        Search
+      </button>
+    </div>
+
+    <div class="filter-box">
+      <select
+        [ngModel]="selectedStatus()"
+        (ngModelChange)="selectedStatus.set($event); filterCourses()"
+      >
+        <option value="">All Courses</option>
+        <option value="active">Active Courses</option>
+        <option value="inactive">Inactive Courses</option>
+      </select>
+
+      <button type="button" (click)="clearFilters()">
+        Clear
+      </button>
+    </div>
+
+  </div>
+
+  <!-- Success Message -->
+  @if (successMessage()) {
+    <div class="success-message">
+      {{ successMessage() }}
+    </div>
+  }
+
+  <!-- Error Message -->
+  @if (errorMessage()) {
+    <div class="error-message">
+      {{ errorMessage() }}
+    </div>
+  }
+
+  @if (deactivateError) {
+    <div class="error-message">
+      {{ deactivateError }}
+    </div>
+  }
+
+  <!-- Course Table -->
+  <div class="table-card">
+
+    <div class="table-responsive">
+
+      <table class="course-table">
+
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Course Name</th>
+            <th>Duration</th>
+            <th>Fees</th>
+            <th>Enrolled / Capacity</th>
+            <th>Available Seats</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          @if (isLoading()) {
+            <tr>
+              <td colspan="8" class="empty-state">
+                Loading courses...
+              </td>
+            </tr>
+          }
+
+          @else if (courses().length === 0) {
+            <tr>
+              <td colspan="8" class="empty-state">
+                No courses found.
+              </td>
+            </tr>
+          }
+
+          @else {
+            @for (course of courses(); track course.courseId) {
+              <tr>
+
+                <td>{{ course.courseId }}</td>
+
+                <td>{{ course.courseName }}</td>
+
+                <td>{{ course.duration }}</td>
+
+                <td>₹{{ course.fees }}</td>
+
+                <td>
+                  {{ course.enrolledCount }} / {{ course.capacity }}
+                </td>
+
+                <td>{{ course.availableSeats }}</td>
+
+                <td>
+                  <span
+                    class="status-badge"
+                    [class.active]="course.isActive"
+                    [class.inactive]="!course.isActive"
+                  >
+                    {{ course.isActive ? 'Active' : 'Inactive' }}
+                  </span>
+                </td>
+
+                <!-- Actions must remain inside @for -->
+                <td class="action-buttons">
+
+                  <button
+                    type="button"
+                    (click)="viewCourseDetails(course)"
+                  >
+                    View
+                  </button>
+
+                  <button
+                    type="button"
+                    (click)="openEditCourse(course)"
+                  >
+                    Edit
+                  </button>
+
+                  @if (course.isActive) {
+                    <button
+                      type="button"
+                      (click)="deactivateCourse(course)"
+                      [disabled]="isDeactivating"
+                    >
+                      Deactivate
+                    </button>
+                  }
+
+                  <!-- Existing permanent Delete functionality -->
+                  <button
+                    type="button"
+                    (click)="openDeleteCourse(course)"
+                  >
+                    Delete
+                  </button>
+
+                </td>
+
+              </tr>
+            }
+          }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination">
+
+      <span>
+        Page {{ pageNumber() }} of {{ totalPages() }}
+      </span>
+
+      <div>
+        <button
+          type="button"
+          (click)="previousPage()"
+          [disabled]="pageNumber() <= 1"
+        >
+          Previous
+        </button>
+
+        <button
+          type="button"
+          (click)="nextPage()"
+          [disabled]="pageNumber() >= totalPages()"
+        >
+          Next
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Add Course Modal -->
+  @if (showAddCourseForm) {
+    <div class="modal-overlay">
+      <div class="modal-content">
+
+        <h2>Add New Course</h2>
+
+        @if (formError) {
+          <div class="error-message">{{ formError }}</div>
+        }
+
+        <form (ngSubmit)="saveCourse()" #addForm="ngForm">
+
+          <label>Course Name</label>
+          <input
+            type="text"
+            name="courseName"
+            [(ngModel)]="newCourse.courseName"
+            required
+          />
+
+          <label>Duration</label>
+          <input
+            type="text"
+            name="duration"
+            [(ngModel)]="newCourse.duration"
+            required
+          />
+
+          <label>Fees</label>
+          <input
+            type="number"
+            name="fees"
+            [(ngModel)]="newCourse.fees"
+            min="0"
+            required
+          />
+
+          <label>Capacity</label>
+          <input
+            type="number"
+            name="capacity"
+            [(ngModel)]="newCourse.capacity"
+            min="1"
+            required
+          />
+
+          <label>
+            <input
+              type="checkbox"
+              name="isActive"
+              [(ngModel)]="newCourse.isActive"
+            />
+            Active
+          </label>
+
+          <div class="modal-actions">
+            <button type="submit" [disabled]="isSaving || addForm.invalid">
+              {{ isSaving ? 'Saving...' : 'Save Course' }}
+            </button>
+
+            <button type="button" (click)="closeAddCourse()">
+              Cancel
+            </button>
+          </div>
+
+        </form>
+
+      </div>
+    </div>
+  }
+
+  <!-- Edit Course Modal -->
+  @if (showEditCourseForm) {
+    <div class="modal-overlay">
+      <div class="modal-content">
+
+        <h2>Edit Course</h2>
+
+        @if (editFormError) {
+          <div class="error-message">{{ editFormError }}</div>
+        }
+
+        <form (ngSubmit)="updateCourse()" #editForm="ngForm">
+
+          <label>Course Name</label>
+          <input
+            type="text"
+            name="editCourseName"
+            [(ngModel)]="editCourse.courseName"
+            required
+          />
+
+          <label>Duration</label>
+          <input
+            type="text"
+            name="editDuration"
+            [(ngModel)]="editCourse.duration"
+            required
+          />
+
+          <label>Fees</label>
+          <input
+            type="number"
+            name="editFees"
+            [(ngModel)]="editCourse.fees"
+            min="0"
+            required
+          />
+
+          <label>Capacity</label>
+          <input
+            type="number"
+            name="editCapacity"
+            [(ngModel)]="editCourse.capacity"
+            min="1"
+            required
+          />
+
+          <label>
+            <input
+              type="checkbox"
+              name="editIsActive"
+              [(ngModel)]="editCourse.isActive"
+            />
+            Active
+          </label>
+
+          <div class="modal-actions">
+            <button type="submit" [disabled]="isUpdating || editForm.invalid">
+              {{ isUpdating ? 'Updating...' : 'Update Course' }}
+            </button>
+
+            <button type="button" (click)="closeEditCourse()">
+              Cancel
+            </button>
+          </div>
+
+        </form>
+
+      </div>
+    </div>
+  }
+
+  <!-- View Course Details Modal -->
+  @if (showDetailsModal && selectedCourse()) {
+    <div class="modal-overlay">
+      <div class="modal-content">
+
+        <h2>Course Details</h2>
+
+        <p><strong>Course ID:</strong> {{ selectedCourse()!.courseId }}</p>
+        <p><strong>Course Name:</strong> {{ selectedCourse()!.courseName }}</p>
+        <p><strong>Duration:</strong> {{ selectedCourse()!.duration }}</p>
+        <p><strong>Fees:</strong> ₹{{ selectedCourse()!.fees }}</p>
+        <p><strong>Capacity:</strong> {{ selectedCourse()!.capacity }}</p>
+        <p><strong>Enrolled Students:</strong> {{ selectedCourse()!.enrolledCount }}</p>
+        <p><strong>Available Seats:</strong> {{ selectedCourse()!.availableSeats }}</p>
+        <p>
+          <strong>Status:</strong>
+          {{ selectedCourse()!.isActive ? 'Active' : 'Inactive' }}
+        </p>
+
+        <button type="button" (click)="closeDetailsModal()">
+          Close
+        </button>
+
+      </div>
+    </div>
+  }
+
+  <!-- Delete Confirmation Modal -->
+  @if (showDeleteCourseModal && selectedDeleteCourse) {
+    <div class="modal-overlay">
+      <div class="modal-content">
+
+        <h2>Delete Course</h2>
+
+        <p>
+          Are you sure you want to delete
+          <strong>{{ selectedDeleteCourse.courseName }}</strong>?
+        </p>
+
+        @if (deleteError) {
+          <div class="error-message">{{ deleteError }}</div>
+        }
+
+        <div class="modal-actions">
+          <button
+            type="button"
+            (click)="confirmDeleteCourse()"
+            [disabled]="isDeleting"
+          >
+            {{ isDeleting ? 'Deleting...' : 'Confirm Delete' }}
+          </button>
+
+          <button
+            type="button"
+            (click)="closeDeleteCourse()"
+            [disabled]="isDeleting"
+          >
+            Cancel
+          </button>
+        </div>
+
+      </div>
+    </div>
+  }
+
+</div>
