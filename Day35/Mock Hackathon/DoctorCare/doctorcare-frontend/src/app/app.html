@@ -1,0 +1,41 @@
+@if (auth.isAdmin()) {
+  <header class="admin-nav">
+    <a class="brand" routerLink="/admin/dashboard">DoctorCare</a>
+    <nav aria-label="Admin">
+      <a routerLink="/admin/dashboard" routerLinkActive="active">Dashboard</a>
+      <a routerLink="/admin/specialties" routerLinkActive="active">Specialties</a>
+      <a routerLink="/admin/doctors" routerLinkActive="active">Doctors</a>
+      <a routerLink="/admin/slots" routerLinkActive="active">Slots</a>
+      <a routerLink="/admin/appointments" routerLinkActive="active">Appointments</a>
+    </nav>
+    <div class="account">
+      <span>{{ auth.user()?.fullName }}</span>
+      <button class="btn secondary" type="button" (click)="logout()">Sign out</button>
+    </div>
+  </header>
+} @else {
+  <header>
+    <a class="brand" routerLink="/doctors">DoctorCare</a>
+    <nav aria-label="Main">
+      <a routerLink="/doctors" routerLinkActive="active">Doctors</a>
+      <a routerLink="/specialties" routerLinkActive="active">Specialties</a>
+      @if (auth.isLoggedIn()) {
+        <a routerLink="/appointments" routerLinkActive="active">My appointments</a>
+        <a routerLink="/profile" routerLinkActive="active">Profile</a>
+      }
+    </nav>
+    <div class="account">
+      @if (auth.user(); as user) {
+        <span>{{ user.fullName }}</span>
+        <button class="btn secondary" type="button" (click)="logout()">Sign out</button>
+      } @else {
+        <a class="btn secondary" routerLink="/login">Sign in</a>
+        <a class="btn" routerLink="/register">Register</a>
+      }
+    </div>
+  </header>
+}
+
+<main>
+  <router-outlet />
+</main>

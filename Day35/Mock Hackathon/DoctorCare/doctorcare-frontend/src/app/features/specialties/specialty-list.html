@@ -1,0 +1,24 @@
+<h1>Specialties</h1>
+
+@if (error()) {
+  <p class="alert error" role="alert">{{ error() }}</p>
+}
+
+@if (loading()) {
+  <p class="muted">Loading…</p>
+} @else {
+  <div class="grid">
+    @for (specialty of specialties(); track specialty.id) {
+      <article class="card">
+        <h2>{{ specialty.name }}</h2>
+        <p>{{ specialty.description || 'No description available.' }}</p>
+        <p class="muted">{{ activeDoctors(specialty) }} doctor(s) available</p>
+        <a class="btn" routerLink="/doctors" [queryParams]="{ specialtyId: specialty.id }">View doctors</a>
+      </article>
+    } @empty {
+      @if (!error()) {
+        <p class="muted">No specialties have been added yet.</p>
+      }
+    }
+  </div>
+}

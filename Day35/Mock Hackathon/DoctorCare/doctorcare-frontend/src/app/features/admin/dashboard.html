@@ -1,0 +1,119 @@
+<section class="welcome">
+  <div>
+    <p class="eyebrow">Admin overview</p>
+    <h1>Welcome back, {{ auth.user()?.fullName }}!</h1>
+    <p class="subtitle">Here's what's happening across your clinic today.</p>
+  </div>
+  <a class="book" routerLink="/doctors">+ Book Appointment</a>
+</section>
+
+@if (summaryError()) {
+  <div class="notice" role="alert">
+    <span>Could not load statistics. {{ summaryError() }}</span>
+    <button type="button" (click)="loadSummary()">Retry</button>
+  </div>
+}
+
+<section class="stats" aria-label="Summary">
+  @for (card of cards; track card.key) {
+    <article class="stat-card">
+      <span class="icon {{ card.tone }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="card.icon" /></svg>
+      </span>
+      <div>
+        <p>{{ card.label }}</p>
+        @if (summary(); as s) {
+          <strong>{{ s[card.key] }}</strong>
+        } @else if (summaryError()) {
+          <strong>—</strong>
+        } @else {
+          <span class="skeleton short" aria-label="Loading"></span>
+        }
+        @if (card.key === 'todayAppointments') {
+          <small>UTC date</small>
+        }
+      </div>
+    </article>
+  }
+</section>
+
+<div class="columns">
+  <section class="panel" aria-labelledby="upcoming-title">
+    <header>
+      <div>
+        <h2 id="upcoming-title">Upcoming Appointments</h2>
+        @if (summary(); as s) {
+          <p>{{ s.upcomingAppointments }} upcoming · {{ s.cancelledAppointments }} cancelled in total</p>
+        }
+      </div>
+      <a class="view-all" routerLink="/admin/appointments">View All →</a>
+    </header>
+
+    @if (upcomingError()) {
+      <div class="notice" role="alert">
+        <span>Could not load appointments. {{ upcomingError() }}</span>
+        <button type="button" (click)="loadUpcoming()">Retry</button>
+      </div>
+    } @else if (upcoming(); as list) {
+      @if (partial()) {
+        <div class="notice" role="alert">
+          <span>Some appointments could not be loaded.</span>
+          <button type="button" (click)="loadUpcoming()">Retry</button>
+        </div>
+      }
+      <ul>
+        @for (a of list; track a.id) {
+          <li>
+            <a class="appointment" [routerLink]="['/appointments', a.id]">
+              <span class="avatar" aria-hidden="true">{{ initials(a.patient?.fullName) }}</span>
+              <span class="who">
+                <strong>{{ a.patient?.fullName ?? 'Patient #' + a.patientId }}</strong>
+                <span>Doctor: {{ a.doctor?.fullName }}</span>
+                <span>{{ a.doctor?.specialty?.name }} · {{ a.mode | modeLabel }}</span>
+              </span>
+              <span class="when">
+                <strong>{{ a.appointmentDate | apiDate | date: 'EEE, d MMM y' }}</strong>
+                <span>{{ a.appointmentDate | apiDate | date: 'shortTime' }}</span>
+                <span class="status">{{ a.status | statusLabel }}</span>
+              </span>
+            </a>
+          </li>
+        } @empty {
+          <li class="empty">
+            <strong>No upcoming appointments</strong>
+            <span>New bookings will appear here.</span>
+          </li>
+        }
+      </ul>
+    } @else {
+      <div aria-label="Loading appointments">
+        @for (row of [1, 2, 3]; track row) {
+          <span class="skeleton row"></span>
+        }
+      </div>
+    }
+  </section>
+
+  <aside class="panel actions-panel" aria-labelledby="actions-title">
+    <header>
+      <div>
+        <h2 id="actions-title">Quick Actions</h2>
+        <p>Common management tasks</p>
+      </div>
+    </header>
+    <nav aria-label="Quick actions">
+      @for (action of actions; track action.link) {
+        <a class="action" [routerLink]="action.link">
+          <span class="icon teal">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="action.icon" /></svg>
+          </span>
+          <span class="who">
+            <strong>{{ action.title }}</strong>
+            <span>{{ action.text }}</span>
+          </span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      }
+    </nav>
+  </aside>
+</div>

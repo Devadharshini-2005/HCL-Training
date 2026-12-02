@@ -1,0 +1,56 @@
+<h1>Availability slots</h1>
+
+<div class="toolbar">
+  <label>
+    Doctor
+    <select #doctorSelect (change)="selectDoctor(doctorSelect.value)">
+      <option value="" [selected]="!doctorId()">Select a doctor</option>
+      @for (d of doctors(); track d.id) {
+        <option [value]="d.id" [selected]="doctorId() === '' + d.id">{{ d.fullName }}</option>
+      }
+    </select>
+  </label>
+</div>
+
+@if (error()) {
+  <p class="alert error" role="alert">{{ error() }}</p>
+}
+
+@if (doctorId()) {
+  <section class="card">
+    <h2>Add slot</h2>
+    <form [formGroup]="form" (ngSubmit)="add()">
+      <div class="form-grid">
+        <label>
+          Start
+          <input type="datetime-local" formControlName="start" />
+        </label>
+        <label>
+          End
+          <input type="datetime-local" formControlName="end" />
+        </label>
+      </div>
+      <button class="btn" type="submit" [disabled]="saving()">Add slot</button>
+    </form>
+  </section>
+
+  <div class="card table-wrap">
+    <h2>Open upcoming slots</h2>
+    <table>
+      <thead>
+        <tr><th>Start</th><th>End</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        @for (slot of slots(); track slot.id) {
+          <tr>
+            <td>{{ slot.slotStart | apiDate | date: 'medium' }}</td>
+            <td>{{ slot.slotEnd | apiDate | date: 'medium' }}</td>
+            <td><button class="btn danger" type="button" (click)="remove(slot)">Delete</button></td>
+          </tr>
+        } @empty {
+          <tr><td colspan="3" class="muted">No open slots.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

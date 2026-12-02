@@ -1,0 +1,53 @@
+<h1>Doctor appointments</h1>
+
+<div class="toolbar">
+  <label>
+    Doctor
+    <select #doctorSelect (change)="selectDoctor(doctorSelect.value)">
+      <option value="" [selected]="!doctorId()">Select a doctor</option>
+      @for (d of doctors(); track d.id) {
+        <option [value]="d.id" [selected]="doctorId() === '' + d.id">{{ d.fullName }}</option>
+      }
+    </select>
+  </label>
+  <label>
+    Date
+    <input type="date" [value]="dateFilter()" (input)="dateFilter.set($any($event.target).value)" />
+  </label>
+  @if (dateFilter()) {
+    <button class="btn secondary" type="button" (click)="dateFilter.set('')">All dates</button>
+  }
+</div>
+
+@if (error()) {
+  <p class="alert error" role="alert">{{ error() }}</p>
+}
+
+@if (doctorId()) {
+  <div class="card table-wrap">
+    <table>
+      <thead>
+        <tr><th>Time</th><th>Patient</th><th>Mode</th><th>Status</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        @for (a of visible(); track a.id) {
+          <tr>
+            <td>{{ a.appointmentDate | apiDate | date: 'medium' }}</td>
+            <td>{{ a.patient?.fullName ?? '#' + a.patientId }}<br /><span class="muted">{{ a.patient?.phone }}</span></td>
+            <td>{{ a.mode | modeLabel }}</td>
+            <td><span class="badge" [attr.data-status]="a.status">{{ a.status | statusLabel }}</span></td>
+            <td class="actions">
+              <a class="btn secondary" [routerLink]="['/appointments', a.id]">Details</a>
+              @if (a.status === Status.Booked) {
+                <button class="btn" type="button" [disabled]="busyId() === a.id" (click)="complete(a)">Complete</button>
+                <button class="btn danger" type="button" [disabled]="busyId() === a.id" (click)="cancel(a)">Cancel</button>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="5" class="muted">No appointments found.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

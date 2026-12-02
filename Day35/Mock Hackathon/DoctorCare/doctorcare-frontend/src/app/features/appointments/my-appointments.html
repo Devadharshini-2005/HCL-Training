@@ -1,0 +1,42 @@
+<h1>My appointments</h1>
+
+<div class="tabs">
+  <button type="button" [class.active]="filter() === null" (click)="filter.set(null)">All</button>
+  @for (status of statuses; track status) {
+    <button type="button" [class.active]="filter() === status" (click)="filter.set(status)">
+      {{ statusLabels[status] }}
+    </button>
+  }
+</div>
+
+@if (error()) {
+  <p class="alert error" role="alert">{{ error() }}</p>
+}
+
+@if (loading()) {
+  <p class="muted">Loading…</p>
+} @else {
+  @for (a of visible(); track a.id) {
+    <article class="card row">
+      <div>
+        <h2>{{ a.doctor?.fullName ?? 'Doctor #' + a.doctorId }}</h2>
+        <p class="muted">{{ a.doctor?.specialty?.name }}</p>
+        <p>{{ a.appointmentDate | apiDate | date: 'medium' }} · {{ a.mode | modeLabel }}</p>
+        <p>
+          <span class="badge" [attr.data-status]="a.status">{{ a.status | statusLabel }}</span>
+          Payment: {{ a.paymentStatus | paymentLabel }}
+        </p>
+      </div>
+      <div class="actions">
+        <a class="btn secondary" [routerLink]="['/appointments', a.id]">Details</a>
+        @if (a.status === Status.Booked) {
+          <button class="btn danger" type="button" [disabled]="busyId() === a.id" (click)="cancel(a)">Cancel</button>
+        }
+      </div>
+    </article>
+  } @empty {
+    @if (!error()) {
+      <p class="muted">No appointments here. <a routerLink="/doctors">Book one</a>.</p>
+    }
+  }
+}

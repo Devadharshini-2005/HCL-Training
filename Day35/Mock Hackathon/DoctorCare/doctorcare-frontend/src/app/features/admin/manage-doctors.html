@@ -1,0 +1,85 @@
+<h1>Manage doctors</h1>
+
+@if (error()) {
+  <p class="alert error" role="alert">{{ error() }}</p>
+}
+
+<section class="card">
+  <h2>{{ editingId() ? 'Edit doctor' : 'Add doctor' }}</h2>
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="form-grid">
+      <label>
+        Full name
+        <input formControlName="fullName" />
+        <small>{{ fieldError(form.controls.fullName, 'Full name') }}</small>
+      </label>
+      <label>
+        Email
+        <input type="email" formControlName="email" />
+        <small>{{ fieldError(form.controls.email, 'Email') }}</small>
+      </label>
+      <label>
+        Phone (optional)
+        <input type="tel" formControlName="phone" />
+        <small>{{ fieldError(form.controls.phone, 'Phone') }}</small>
+      </label>
+      <label>
+        Qualification
+        <input formControlName="qualification" />
+        <small>{{ fieldError(form.controls.qualification, 'Qualification') }}</small>
+      </label>
+      <label>
+        Experience (years)
+        <input type="number" formControlName="experienceYears" min="0" max="70" />
+        <small>{{ fieldError(form.controls.experienceYears, 'Experience') }}</small>
+      </label>
+      <label>
+        Consultation fee
+        <input type="number" formControlName="consultationFee" min="0" max="100000" />
+        <small>{{ fieldError(form.controls.consultationFee, 'Consultation fee') }}</small>
+      </label>
+      <label>
+        Specialty
+        <select formControlName="specialtyId">
+          <option [ngValue]="0">Select a specialty</option>
+          @for (s of specialties(); track s.id) {
+            <option [ngValue]="s.id">{{ s.name }}</option>
+          }
+        </select>
+        <small>{{ form.controls.specialtyId.touched && form.controls.specialtyId.invalid ? 'Specialty is required.' : '' }}</small>
+      </label>
+    </div>
+    <div class="actions">
+      <button class="btn" type="submit" [disabled]="saving()">{{ editingId() ? 'Update' : 'Add' }}</button>
+      @if (editingId()) {
+        <button class="btn secondary" type="button" (click)="reset()">Cancel edit</button>
+      }
+    </div>
+  </form>
+</section>
+
+<div class="card table-wrap">
+  <table>
+    <thead>
+      <tr><th>Name</th><th>Specialty</th><th>Experience</th><th>Fee</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      @for (d of doctors(); track d.id) {
+        <tr>
+          <td>{{ d.fullName }}<br /><span class="muted">{{ d.email }}</span></td>
+          <td>{{ d.specialty?.name }}</td>
+          <td>{{ d.experienceYears }} yrs</td>
+          <td>{{ d.consultationFee | currency: currency }}</td>
+          <td class="actions">
+            <button class="btn secondary" type="button" (click)="edit(d.id)">Edit</button>
+            <a class="btn secondary" [routerLink]="['/admin/slots']" [queryParams]="{ doctorId: d.id }">Slots</a>
+            <a class="btn secondary" [routerLink]="['/admin/appointments']" [queryParams]="{ doctorId: d.id }">Appointments</a>
+            <button class="btn danger" type="button" (click)="deactivate(d)">Deactivate</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="5" class="muted">No active doctors.</td></tr>
+      }
+    </tbody>
+  </table>
+</div>

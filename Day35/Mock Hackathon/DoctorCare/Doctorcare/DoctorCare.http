@@ -1,0 +1,6 @@
+@DoctorCare_HostAddress = http://localhost:5221
+
+GET {{DoctorCare_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

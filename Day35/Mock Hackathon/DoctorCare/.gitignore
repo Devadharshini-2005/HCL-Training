@@ -1,0 +1,30 @@
+# Angular / Node.js
+**/node_modules/
+**/dist/
+**/.angular/
+**/coverage/
+
+# .NET
+**/bin/
+**/obj/
+
+# Visual Studio
+**/.vs/
+**/*.user
+**/*.suo
+
+# Git backup
+**/.git-backup/
+
+# Environment and secrets
+**/.env
+**/.env.*
+!**/.env.example
+**/appsettings.Development.json
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Backend configuration containing local secrets
+Doctorcare/appsettings.json

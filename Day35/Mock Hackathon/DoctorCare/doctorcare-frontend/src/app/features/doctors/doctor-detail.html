@@ -1,0 +1,81 @@
+<p><a routerLink="/doctors">← All doctors</a></p>
+
+@if (error()) {
+  <p class="alert error" role="alert">{{ error() }}</p>
+}
+
+@if (doctor(); as d) {
+  <section class="card">
+    <h1>{{ d.fullName }}</h1>
+    <p><span class="badge">{{ d.specialty?.name }}</span></p>
+    <p>{{ d.qualification }} · {{ d.experienceYears }} yrs experience</p>
+    <p><strong>{{ d.consultationFee | currency: currency }}</strong> per consultation</p>
+    <p class="muted">{{ d.email }} @if (d.phone) { · {{ d.phone }} }</p>
+  </section>
+
+  @if (!d.isActive) {
+    <p class="alert error">This doctor is not accepting appointments.</p>
+  } @else {
+    <section class="card">
+      <h2>Available slots</h2>
+      <div class="toolbar">
+        <label>
+          Date
+          <input type="date" [min]="today" [value]="dateFilter()" (input)="setDate($any($event.target).value)" />
+        </label>
+        @if (dateFilter()) {
+          <button class="btn secondary" type="button" (click)="setDate('')">Show all</button>
+        }
+      </div>
+
+      <div class="slots">
+        @for (slot of visibleSlots(); track slot.id) {
+          <button
+            type="button"
+            class="slot"
+            [class.selected]="selected()?.id === slot.id"
+            [attr.aria-pressed]="selected()?.id === slot.id"
+            (click)="selected.set(slot)"
+          >
+            <strong>{{ slot.slotStart | apiDate | date: 'EEE, d MMM' }}</strong>
+            <span>{{ slot.slotStart | apiDate | date: 'shortTime' }} – {{ slot.slotEnd | apiDate | date: 'shortTime' }}</span>
+          </button>
+        } @empty {
+          <p class="muted">No open slots.</p>
+        }
+      </div>
+    </section>
+
+    @if (selected(); as slot) {
+      <section class="card">
+        <h2>Book appointment</h2>
+        <p>{{ slot.slotStart | apiDate | date: 'fullDate' }} at {{ slot.slotStart | apiDate | date: 'shortTime' }}</p>
+
+        @if (auth.isLoggedIn()) {
+          <form [formGroup]="form" (ngSubmit)="book()">
+            <label>
+              Consultation mode
+              <select formControlName="mode">
+                @for (mode of modes; track mode) {
+                  <option [ngValue]="mode">{{ modeLabels[mode] }}</option>
+                }
+              </select>
+            </label>
+            <label>
+              Notes (optional)
+              <textarea formControlName="notes" rows="3" maxlength="1000"></textarea>
+              <small>{{ fieldError(form.controls.notes, 'Notes') }}</small>
+            </label>
+            <button class="btn" type="submit" [disabled]="saving()">
+              {{ saving() ? 'Booking…' : 'Confirm booking' }}
+            </button>
+          </form>
+        } @else {
+          <a class="btn" routerLink="/login" [queryParams]="{ returnUrl: '/doctors/' + d.id }">Sign in to book</a>
+        }
+      </section>
+    }
+  }
+} @else if (!error()) {
+  <p class="muted">Loading…</p>
+}

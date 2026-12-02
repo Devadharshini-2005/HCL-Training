@@ -1,0 +1,20 @@
+<section class="card narrow">
+  <h1>My profile</h1>
+  @if (error()) {
+    <p class="alert error" role="alert">{{ error() }}</p>
+  }
+  @if (patient(); as p) {
+    <dl>
+      <dt>Name</dt>
+      <dd>{{ p.fullName }}</dd>
+      <dt>Email</dt>
+      <dd>{{ p.email }}</dd>
+      <dt>Phone</dt>
+      <dd>{{ p.phone || '—' }}</dd>
+      <dt>Member since</dt>
+      <dd>{{ p.createdAt | apiDate | date: 'longDate' }}</dd>
+    </dl>
+  } @else if (!error()) {
+    <p class="muted">Loading…</p>
+  }
+</section>

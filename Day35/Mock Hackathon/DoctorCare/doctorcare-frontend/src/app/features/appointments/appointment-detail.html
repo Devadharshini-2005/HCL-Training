@@ -1,0 +1,38 @@
+<p><a routerLink="/appointments">← My appointments</a></p>
+
+@if (error()) {
+  <p class="alert error" role="alert">{{ error() }}</p>
+}
+
+@if (appointment(); as a) {
+  @if (booked() && a.status === Status.Booked) {
+    <p class="alert success">Your appointment is booked.</p>
+  }
+  <section class="card narrow">
+    <h1>Appointment #{{ a.id }}</h1>
+    <dl>
+      <dt>Doctor</dt>
+      <dd>{{ a.doctor?.fullName ?? '#' + a.doctorId }}</dd>
+      <dt>Patient</dt>
+      <dd>{{ a.patient?.fullName ?? '#' + a.patientId }}</dd>
+      <dt>Date and time</dt>
+      <dd>
+        {{ a.appointmentDate | apiDate | date: 'medium' }}
+        @if (a.availability; as slot) { – {{ slot.slotEnd | apiDate | date: 'shortTime' }} }
+      </dd>
+      <dt>Mode</dt>
+      <dd>{{ a.mode | modeLabel }}</dd>
+      <dt>Status</dt>
+      <dd><span class="badge" [attr.data-status]="a.status">{{ a.status | statusLabel }}</span></dd>
+      <dt>Payment</dt>
+      <dd>{{ a.paymentStatus | paymentLabel }}</dd>
+      <dt>Notes</dt>
+      <dd>{{ a.notes || '—' }}</dd>
+    </dl>
+    @if (a.status === Status.Booked) {
+      <button class="btn danger" type="button" [disabled]="busy()" (click)="cancel(a)">Cancel appointment</button>
+    }
+  </section>
+} @else if (!error()) {
+  <p class="muted">Loading…</p>
+}

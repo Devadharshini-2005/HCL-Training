@@ -1,0 +1,48 @@
+<h1>Find a doctor</h1>
+
+<div class="toolbar">
+  <label>
+    Search
+    <input
+      type="search"
+      placeholder="Name, qualification or specialty"
+      [value]="search()"
+      (input)="search.set($any($event.target).value)"
+    />
+  </label>
+  <label>
+    Specialty
+    <select #specialtySelect (change)="filterBySpecialty(specialtySelect.value)">
+      <option value="" [selected]="!specialtyId()">All specialties</option>
+      @for (specialty of specialties(); track specialty.id) {
+        <option [value]="specialty.id" [selected]="specialtyId() === '' + specialty.id">
+          {{ specialty.name }}
+        </option>
+      }
+    </select>
+  </label>
+</div>
+
+@if (error()) {
+  <p class="alert error" role="alert">{{ error() }}</p>
+}
+
+@if (loading()) {
+  <p class="muted">Loading…</p>
+} @else {
+  <div class="grid">
+    @for (doctor of filtered(); track doctor.id) {
+      <article class="card">
+        <h2>{{ doctor.fullName }}</h2>
+        <p><span class="badge">{{ doctor.specialty?.name }}</span></p>
+        <p>{{ doctor.qualification }} · {{ doctor.experienceYears }} yrs experience</p>
+        <p><strong>{{ doctor.consultationFee | currency: currency }}</strong> per consultation</p>
+        <a class="btn" [routerLink]="['/doctors', doctor.id]">View slots</a>
+      </article>
+    } @empty {
+      @if (!error()) {
+        <p class="muted">No doctors match your search.</p>
+      }
+    }
+  </div>
+}

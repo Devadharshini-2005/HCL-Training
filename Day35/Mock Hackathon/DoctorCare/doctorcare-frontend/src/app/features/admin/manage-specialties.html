@@ -1,0 +1,49 @@
+<h1>Manage specialties</h1>
+
+@if (error()) {
+  <p class="alert error" role="alert">{{ error() }}</p>
+}
+
+<section class="card">
+  <h2>{{ editingId() ? 'Edit specialty' : 'Add specialty' }}</h2>
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <label>
+      Name
+      <input formControlName="name" />
+      <small>{{ fieldError(form.controls.name, 'Name') }}</small>
+    </label>
+    <label>
+      Description (optional)
+      <textarea formControlName="description" rows="2"></textarea>
+      <small>{{ fieldError(form.controls.description, 'Description') }}</small>
+    </label>
+    <div class="actions">
+      <button class="btn" type="submit" [disabled]="saving()">{{ editingId() ? 'Update' : 'Add' }}</button>
+      @if (editingId()) {
+        <button class="btn secondary" type="button" (click)="reset()">Cancel edit</button>
+      }
+    </div>
+  </form>
+</section>
+
+<div class="card table-wrap">
+  <table>
+    <thead>
+      <tr><th>Name</th><th>Description</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      @for (s of specialties(); track s.id) {
+        <tr>
+          <td>{{ s.name }}</td>
+          <td>{{ s.description || '—' }}</td>
+          <td class="actions">
+            <button class="btn secondary" type="button" (click)="edit(s.id)">Edit</button>
+            <button class="btn danger" type="button" (click)="remove(s)">Delete</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="3" class="muted">No specialties yet.</td></tr>
+      }
+    </tbody>
+  </table>
+</div>
