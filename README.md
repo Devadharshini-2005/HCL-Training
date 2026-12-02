@@ -52,8 +52,13 @@ Each day is organized into a separate folder containing the corresponding practi
 | Day 30 | Angular Practice – Pipes, Routing and Portfolio Development | [View Code](./Day30/) |
 | Day 31 | Angular Signals – Signal, Computed Signal and Effect using Student Mark App | [View Code](./Day31/) |
 | Day 32 | FoodHub – Complete Food Menu Management Project with Backend, Frontend and Database | [View Code](./Day32/) |
-| Day 33 | FoodHub Project Continuation and Revision | [View Code](./Day33/) |
+| Day 33 | FoodHub Project Continuation and Revision | [View Code](./Day32/) |
 | Day 34 | Enrollora Website – Complete Project with Backend, Frontend and Database | [View Code](./Day34/) |
+| Day 35 | Mock Hackathon - Doctorcare | [View Code](./Day35/) |
+| Day 36 | Mock Hackathon - Doctorcare Continuation | [View Code](./Day35/) |
+| Day 38 | Angular Testing Practice | [View Code](./Day38/) |
+| Day 39 | Backend Testing Practice | [View Code](./Day39/) |
+
 
 ## Major Projects
 
